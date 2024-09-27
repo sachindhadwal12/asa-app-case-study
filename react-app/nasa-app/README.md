@@ -23,12 +23,12 @@ Make sure you have the following installed:
 1. Clone the repository:
 
    ```bash
-   git clone https://gitlab.stackroute.in/rajasekarsu/nasa-app.git
+   git clone https://gitlab.stackroute.in/rajasekarsu/nasa-app-case-study.git
 
 2. Navigate to the project directory:
 
    ```bash
-   cd nasa-app
+   cd nasa-app-case-study/react-app/nasa-app
 
 3. Install the necessary dependencies:
    
