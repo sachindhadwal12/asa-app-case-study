@@ -1,0 +1,59 @@
+/* Navbar.css
+
+.navbar {
+    background-color: #000;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    color: #fff;
+    font-family: 'Arial', sans-serif;
+}
+
+.navbar-left, .navbar-right {
+    display: flex;
+    align-items: center;
+}
+
+.navbar-item {
+    margin: 0 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.dropdown-arrow {
+    margin-left: 5px;
+}
+
+.navbar-search {
+    background-color: #333;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 5px;
+    color: #fff;
+}
+
+.navbar-center {
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+}
+
+.nasa-logo {
+    height: 50px;
+}
+
+.nasa-live {
+    display: flex;
+    align-items: center;
+}
+
+.live-label {
+    background-color: red;
+    color: white;
+    padding: 2px 5px;
+    border-radius: 3px;
+    margin-left: 5px;
+    font-size: 0.75em;
+    font-weight: bold;
+} */
