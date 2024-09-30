@@ -28,3 +28,6 @@ dist-ssr
 .project
 .settings/
 */target
+*/mvnw
+*/mvnw.cmd
+*/.mvn

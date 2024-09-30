@@ -1,0 +1,29 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: apod-service
+
+  cloud:
+    gateway:
+      routes:
+        - id: apod-service
+          uri: lb://apod-service
+          predicates:
+            - Path=/api/apod/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+
+nasa:
+  api:
+    base-url: https://api.nasa.gov/planetary/apod
+    key: 77g2BvJPcmMeghQqD4mwCgWF96oVvsxRlf0HQoAJ
+
+yesterday:
+  date: ${DATE:now-1d:yyyy-MM-dd}

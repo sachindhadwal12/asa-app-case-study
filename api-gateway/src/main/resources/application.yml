@@ -1,0 +1,57 @@
+logging:
+  level:
+    com.stackroute: DEBUG
+    org.springframework.security: DEBUG
+    org.springframework.web: DEBUG
+
+server:
+  port: 8080
+
+spring:
+  # main:
+  #   allow-bean-definition-overriding: true
+  application:
+    name: api-gateway
+  cloud:
+    # discovery:
+    #   client:
+    #     simple:
+    #       service-url:
+    #         defaultZone: http://localhost:8761/eureka/
+    gateway:
+      routes:
+        - id: user-profile-service
+          uri: lb://user-profile-service
+          predicates:
+            - Path=/api/user/**
+#          filters:
+#            - StripPrefix=1
+            
+        - id: authentication-service
+          uri: lb://authentication-service
+          predicates:
+            - Path=/api/auth/**
+#          filters:
+#            - StripPrefix=1
+
+        - id: apod-service
+          uri: lb://apod-service
+          predicates:
+            - Path=/api/apod/**
+            
+        - id: wishlist-service
+          uri: lb://wishlist-service
+          predicates:
+            - Path=/api/wishlist/**
+#          filters:
+#            - StripPrefix=1
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetchRegistry: true
+
+jwt:
+  secret: mySecretKey
