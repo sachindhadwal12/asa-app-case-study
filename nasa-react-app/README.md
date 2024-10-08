@@ -28,7 +28,7 @@ Make sure you have the following installed:
 2. Navigate to the project directory:
 
    ```bash
-   cd nasa-app-case-study/react-app/nasa-app
+   cd nasa-app-case-study/nasa-react-app
 
 3. Install the necessary dependencies:
    
@@ -41,26 +41,6 @@ Make sure you have the following installed:
    npm start
 
 - The app will be available at http://localhost:3000.
-
-## JSON Server
-
-- This app uses a JSON server as a mock backend for handling user data and favorites. To start the JSON server:
-
-1. Create a db.json file in the project root (if not already created):
-
-   ```json
-   {
-    "users": [],
-    "favourites": []
-   }
-
-1. Start the JSON server:
-
-   ```bash
-   npx json-server --watch db.json --port 5001
-
-- The JSON server will be available at http://localhost:5001.
-
 
 ## User Guide
 

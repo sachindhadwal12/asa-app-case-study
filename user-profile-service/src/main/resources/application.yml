@@ -4,25 +4,8 @@ server:
 spring:
   application:
     name: user-profile-service
-  data:
-    mongodb:
-      uri: mongodb://localhost:27017/
-      database: user_profile_db?retryWrites=true
-  cloud:
-    gateway:
-      routes:
-        - id: user-profile-service
-          uri: lb://user-profile-service
-          predicates:
-            - Path=/api/user/**
-#          filters:
-#            - StripPrefix=1
-    openfeign:
-      client:
-        config:
-          default:
-            connectTimeout: 5000
-            readTimeout: 5000
+  config:
+    import: optional:configserver:http://localhost:8888
 
 eureka:
   client:

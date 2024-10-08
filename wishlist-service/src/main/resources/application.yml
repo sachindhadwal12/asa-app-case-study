@@ -4,17 +4,8 @@ server:
 spring:
   application:
     name: wishlist-service
-  data:
-    mongodb:
-      uri: mongodb://localhost:27017/
-      database: apod?retryWrites=true
-  cloud:
-    gateway:
-      routes:
-        - id: wishlist-service
-          uri: lb://wishlist-service
-          predicates:
-            - Path=/api/wishlist/**
+  config:
+    import: optional:configserver:http://localhost:8888
 
 eureka:
   client:

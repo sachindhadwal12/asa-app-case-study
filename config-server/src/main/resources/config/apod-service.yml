@@ -1,0 +1,16 @@
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: apod-service
+          uri: lb://apod-service
+          predicates:
+            - Path=/api/apod/**
+
+nasa:
+  api:
+    base-url: https://api.nasa.gov/planetary/apod
+    key: 77g2BvJPcmMeghQqD4mwCgWF96oVvsxRlf0HQoAJ
+
+yesterday:
+  date: ${DATE:now-1d:yyyy-MM-dd}

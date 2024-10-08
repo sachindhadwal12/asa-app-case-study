@@ -1,0 +1,26 @@
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: user-profile-service
+          uri: lb://user-profile-service
+          predicates:
+            - Path=/api/user/**
+            
+        - id: authentication-service
+          uri: lb://authentication-service
+          predicates:
+            - Path=/api/auth/**
+
+        - id: apod-service
+          uri: lb://apod-service
+          predicates:
+            - Path=/api/apod/**
+            
+        - id: wishlist-service
+          uri: lb://wishlist-service
+          predicates:
+            - Path=/api/wishlist/**
+
+jwt:
+  secret: mySecretKey

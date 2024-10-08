@@ -1,0 +1,20 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+  profiles:
+    active: native  # Ensure that 'native' is active for local file system config
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: classpath:/config  # Ensure this is 'search-locations'
+
+eureka:
+   client:
+     serviceUrl:
+       defaultZone: http://localhost:8761/eureka/
+     register-with-eureka: true
+     fetchRegistry: true

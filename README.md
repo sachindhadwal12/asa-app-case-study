@@ -29,39 +29,86 @@ Make sure you have the following installed:
 2. Navigate to the project directory:
 
    ```bash
-   cd nasa-app-case-study/nasa-app
+   cd nasa-app-case-study
 
-3. Install the necessary dependencies:
+3. Build all services using maven:
+   
+   ```bash
+   mvn clean install
+
+4. Run the services in below order:
+   
+   ```bash
+   cd eureka-server;mvn spring-boot:run
+   cd ../config-server;mvn spring-boot:run
+   cd ../api-gateway;mvn spring-boot:run
+   cd ../authentication-service;mvn spring-boot:run
+   cd ../user-profile-service;mvn spring-boot:run
+   cd ../wishlist-service;mvn spring-boot:run
+   cd ../config-server;mvn spring-boot:run
+
+- The api-gateway will be available at http://localhost:8080.
+
+## API Details
+
+- All the request are passing through api-gateway. Below are few end-points:
+
+1. Register user account (Method: POST, URL: http://localhost:8080/api/user/register)
+
+   ```json
+   {
+    "firstName": "Test Name",
+    "lastName": "Test Last Name",
+    "email": "test@email.com",
+    "password": "test@password"
+   }
+
+2. Login (Method: POST, URL: http://localhost:8080/api/auth/login)
+
+   ```json
+   {
+    "email": "test@email.com",
+    "password": "test@password"
+   }
+
+3. Get APOD (Method: GET, URL: http://localhost:8080/api/apod?date=2024-10-01, Authorization: Bearer Token)
+
+4. Add APOD to wish list (Method: POST, URL: http://localhost:8080/api/wishlist, Authorization: Bearer Token)
+
+   ```json
+   {
+        "date": "2024-10-01",
+        "explanation": "How far can black hole jets extend? A new record was found just recently with the discovery of a 23-million light-year long jet pair from a black hole active billions of years ago.  Dubbed Porphyrion for a mythological Greek giant, the impressive jets were created by a type of black hole that does not usually create long jets -- one that is busy creating radiation from infalling gas. The featured animated video depicts what it might look like to circle around this powerful black hole system.  Porphyrion is shown as a fast stream of energetic particles, and the bright areas are where these particles are impacting surrounding gas. The discovery was made using data from the Keck and Mayall  (DESI) optical observatories as well as LOFAR and the Giant Metrewave Radio Telescope.  The existence of these jets demonstrates that black holes can affect not only their home galaxies but far out into the surrounding universe.   Your Sky Surprise: What picture did APOD feature on your birthday? (post 1995)",
+        "hdurl": null,
+        "media_type": "video",
+        "service_version": "v1",
+        "title": "Porphyrion: The Longest Known Black Hole Jets",
+        "url": "https://www.youtube.com/embed/ExGvwNuKyMc?rel=0"
+    }
+
+5. Get wish list (Method: GET, URL: http://localhost:8080/api/wishlist, Authorization: Bearer Token)
+
+6. Delete APOD from wish list (Method: DELETE, URL: http://localhost:8080/api/wishlist/{id}, Authorization: Bearer Token)
+
+
+## Installation - UI
+
+1. Navigate to the project directory:
+
+   ```bash
+   cd ../nasa-react-app
+
+2. Install the necessary dependencies:
    
    ```bash
    npm install
 
-4. Start the React development server:
+3. Start the React development server:
    
    ```bash
    npm start
 
 - The app will be available at http://localhost:3000.
-
-## JSON Server
-
-- This app uses a JSON server as a mock backend for handling user data and favorites. To start the JSON server:
-
-1. Create a db.json file in the project root (if not already created):
-
-   ```json
-   {
-    "users": [],
-    "favourites": []
-   }
-
-1. Start the JSON server:
-
-   ```bash
-   npx json-server --watch db.json --port 5001
-
-- The JSON server will be available at http://localhost:5001.
-
 
 ## User Guide
 

@@ -14,14 +14,13 @@
     <packaging>pom</packaging>
 
     <modules>
-        <module>user-profile-service</module>
+        <module>eureka-server</module>
+        <module>config-server</module>
+        <module>api-gateway</module>
         <module>authentication-service</module>
+        <module>user-profile-service</module>
         <module>apod-service</module>
         <module>wishlist-service</module>
-        <module>api-gateway</module>
-        <module>eureka-server</module>
-        <module>common-utils</module>
-        <!-- <module>config-server</module> -->
     </modules>
 
     <properties>
