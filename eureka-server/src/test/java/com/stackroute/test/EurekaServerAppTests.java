@@ -1,10 +1,10 @@
-package com.stackroute;
+package com.stackroute.test;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class ApplicationTests {
+class EurekaServerAppTests {
 
 	@Test
 	void contextLoads() {

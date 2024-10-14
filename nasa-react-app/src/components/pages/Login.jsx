@@ -1,4 +1,3 @@
-//Login.jsx
 import React from 'react';
 import { Avatar, Button, CssBaseline, TextField, Link, Grid, Box, Typography, Container } from '@mui/material';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
@@ -6,7 +5,9 @@ import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
 import { useNavigate } from 'react-router-dom';
 import { loginUser } from '../../services/api'; // Import the loginUser function
-
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css'; // Import styles for react-toastify
+import { ToastConfig } from '../../utils/utils';
 
 // Validation schema for form
 const LoginSchema = Yup.object().shape({
@@ -14,25 +15,21 @@ const LoginSchema = Yup.object().shape({
   password: Yup.string().required('Required'),
 });
 
-
-const Login = ({ setLoggedIn }) => {
+const Login = () => {
   const navigate = useNavigate();
 
-  // Handle form submission
-  const handleSubmit = async (values, { setSubmitting, setErrors }) => {
+  const handleSubmit = async (values, { setSubmitting }) => {
     try {
-      //console.error('values.password:', values.password);
       const response = await loginUser(values.username, values.password);
-      //console.error('response:', response.success);
       if (response.success) {
-        setLoggedIn(true);
+        localStorage.setItem('token', response.token); // Set JWT token in localStorage
         navigate('/');
       } else {
-        setErrors({ password: 'Invalid credentials' });
+        toast.error(response.message); // Show error toast with server message
       }
     } catch (error) {
+      toast.error('An error occurred while logging in. Please try again later.'); // Show error toast
       console.error('Login error:', error);
-      setErrors({ password: 'An error occurred while logging in' });
     }
     setSubmitting(false);
   };
@@ -59,7 +56,7 @@ const Login = ({ setLoggedIn }) => {
           validationSchema={LoginSchema}
           onSubmit={handleSubmit}
         >
-          {({ isSubmitting, handleChange, values, errors, touched, setFieldError }) => (
+          {({ isSubmitting, handleChange, values, errors, touched }) => (
             <Form noValidate>
               <TextField
                 variant="outlined"
@@ -102,11 +99,6 @@ const Login = ({ setLoggedIn }) => {
                 Sign In
               </Button>
               <Grid container justifyContent="flex-end">
-                {/* <Grid item xs>
-                  <Link href="/signup" variant="body2">
-                    Forgot password?
-                  </Link>
-                </Grid> */}
                 <Grid item>
                   <Link href="/signup" variant="body2">
                     {"Don't have an account? Sign Up"}
@@ -117,6 +109,7 @@ const Login = ({ setLoggedIn }) => {
           )}
         </Formik>
       </Box>
+      <ToastConfig />
     </Container>
   );
 };

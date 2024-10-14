@@ -23,16 +23,6 @@ public class AuthService {
 
     private BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    /*public String registerUser(UserAuth user) throws Exception {
-        if (userRepository.findByEmail(user.getEmail()).isPresent()) {
-            throw new Exception("Email already exists.");
-        }
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-        System.out.println("In Debug service 4 " + user.toString());
-        userRepository.save(user);
-        return "User registered successfully!";
-    }*/
-    
     public String registerUser(UserAuth user) throws Exception {
         try {
             if (userRepository.findByEmail(user.getEmail()).isPresent()) {
@@ -42,9 +32,8 @@ public class AuthService {
             userRepository.save(user);
             return "User registered successfully!";
         } catch (AppException e) {
-	        throw e; // Re-throw the AppException to preserve the original status code
+	        throw e;
 	    } catch (Exception ex) {
-            //throw new Exception("Error registering user: " + ex.getMessage());
             throw new AppException(HttpStatus.INTERNAL_SERVER_ERROR, "Error while registering user: " + ex.getMessage());
         }
     }

@@ -10,9 +10,21 @@ spring:
           uri: lb://user-profile-service
           predicates:
             - Path=/api/user/**
+            
     openfeign:
       client:
         config:
           default:
             connectTimeout: 5000
             readTimeout: 5000
+  kafka:
+    producer:
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      bootstrap-servers: localhost:9092
+
+app:
+  kafka:
+    topic: user-registration-topic
+
+

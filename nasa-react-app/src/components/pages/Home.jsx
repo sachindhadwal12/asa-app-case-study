@@ -3,9 +3,12 @@ import { Button, Typography, Grid, Container, Box } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import ArrowCircleRightOutlinedIcon from '@mui/icons-material/ArrowCircleRightOutlined';
 import { backgroundStyle, buttonStyle } from '../../property/CustomProperty';
+// import { isLoggedIn } from '../../services/api';
+import { isLoggedIn as checkIsLoggedIn } from '../../services/api';
 
-const Home = ({ isLoggedIn }) => {
+const Home = () => {
   const navigate = useNavigate();
+  const isLoggedIn = checkIsLoggedIn(); // Call the function to get the login state
   const contents = [
     {
       "id": "header",

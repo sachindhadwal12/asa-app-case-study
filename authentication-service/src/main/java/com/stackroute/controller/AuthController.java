@@ -20,15 +20,8 @@ public class AuthController {
     @Autowired
     private AuthService authService;
 
-    @PostMapping("/register")
+    /*@PostMapping("/register")
     public ResponseEntity<?> registerUser(@RequestBody UserAuth user) {
-        /*String response;
-		try {
-			response = authService.registerUser(user);
-			return ResponseEntity.ok(response);
-		} catch (Exception e) {
-			return ResponseEntity.status(401).body(e.getMessage());
-		}*/
     	try {
 			return AppResponse.generateResponse("Successfully saved data!", HttpStatus.CREATED, authService.registerUser(user));
 		} catch (AppException e) {
@@ -36,16 +29,10 @@ public class AuthController {
 	    } catch (Exception e) {
 			throw new AppException(HttpStatus.BAD_REQUEST, e.getMessage());
 		}
-    }
+    }*/
 
     @PostMapping("/login")
     public ResponseEntity<?> loginUser(@RequestBody UserAuth loginRequest) {
-        /*try {
-            String jwtToken = authService.loginUser(loginRequest.getEmail(), loginRequest.getPassword());
-            return ResponseEntity.ok("JWT Token: " + jwtToken);
-        } catch (Exception e) {
-            return ResponseEntity.status(401).body(e.getMessage());
-        }*/
     	try {
 			return AppResponse.generateResponse("Successfully generated token!", HttpStatus.OK, authService.loginUser(loginRequest.getEmail(), loginRequest.getPassword()));
 		} catch (AppException e) {

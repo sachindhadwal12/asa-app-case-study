@@ -11,7 +11,30 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+      
+  kafka:
+    consumer:
+      bootstrap-servers: localhost:9092
+      group-id: user-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring:
+          kafka:
+            consumer:
+              properties:
+                spring:
+                  deserializer:
+                    value:
+                      delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+                      value.default.type: com.stackroute.model.UserAuth
+      auto-offset-reset: earliest
+      enable-auto-commit: true
+
+app:
+  kafka:
+    topic: user-registration-topic
 
 jwt:
   secret: mySecretKey
-  expirationMs: 86400000
+  expirationMs: 8600000 #600000

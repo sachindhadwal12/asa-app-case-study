@@ -18,6 +18,7 @@ Make sure you have the following installed:
 - **npm**: v6.x or above
 - **npx**: Comes with npm 5.2+ and higher
 - **Java**: JDK17 or above
+- **Kafka**: kafka_2.13-3.8.0 or above
 
 ## Installation
 
@@ -36,7 +37,13 @@ Make sure you have the following installed:
    ```bash
    mvn clean install
 
-4. Run the services in below order:
+4. Go to your kafka_2.13-3.8.0 folder where it is installed & Run the following commands in order to start all Kafka services:
+   
+   ```bash
+   bin/zookeeper-server-start.sh config/zookeeper.properties
+   bin/kafka-server-start.sh config/server.properties
+
+5. Run the services in below order:
    
    ```bash
    cd eureka-server;mvn spring-boot:run

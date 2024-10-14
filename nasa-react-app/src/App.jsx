@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Home from './components/pages/Home';
@@ -11,34 +11,20 @@ import Search from './components/pages/Search';
 import Favourites from './components/pages/Favourites';
 
 function App() {
-  const [isLoggedIn, setLoggedIn] = useState(() => {
-    // Initialize login state from localStorage
-    return localStorage.getItem('isLoggedIn') === 'true';
-  });
-
-  // Update localStorage whenever isLoggedIn state changes
-  useEffect(() => {
-    localStorage.setItem('isLoggedIn', isLoggedIn);
-  }, [isLoggedIn]);
-
-  const handleLogout = () => {
-    setLoggedIn(false);
-    localStorage.removeItem('isLoggedIn');  // Remove from localStorage on logout
-  };
 
   return (
     <Router>
-      <Navbar isLoggedIn={isLoggedIn} handleLogout={handleLogout} />
+      <Navbar />
       <Routes>
-        <Route path="/" element={<Home isLoggedIn={isLoggedIn} />} />
-        <Route path="/signin" element={<Login setLoggedIn={setLoggedIn} />} />
+        <Route path="/" element={<Home />} />
+        <Route path="/signin" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/learn-more" element={<LearnMore />} />
         <Route path="/view-image" element={<ViewImage />} />
         <Route
           path="/search"
           element={
-            <PrivateRoute isLoggedIn={isLoggedIn}>
+            <PrivateRoute>
               <Search />
             </PrivateRoute>
           }
@@ -46,7 +32,7 @@ function App() {
         <Route
           path="/favourites"
           element={
-            <PrivateRoute isLoggedIn={isLoggedIn}>
+            <PrivateRoute>
               <Favourites />
             </PrivateRoute>
           }

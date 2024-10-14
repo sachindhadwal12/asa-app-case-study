@@ -3,12 +3,18 @@ import AppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-//import nasaLogo from '../nasa-logo.png';
 import nasaLogo from '../images/nasa-logo.png';
+import { isLoggedIn as checkIsLoggedIn } from '../services/api';
 
-function Navbar({ isLoggedIn, handleLogout }) {
+function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
+  const isLoggedIn = checkIsLoggedIn(); // Call the function to get the login state
+
+  const handleLogout = () => {
+    localStorage.removeItem('token'); // Remove the token
+    navigate('/signin'); // Redirect to the signin page
+  };
 
   const handleProtectedClick = (route) => {
     if (isLoggedIn) {

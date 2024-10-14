@@ -1,4 +1,3 @@
-// Signup.jsx
 import React from 'react';
 import { Avatar, Button, CssBaseline, TextField, Link, Grid, Box, Typography, Container } from '@mui/material';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
@@ -6,22 +5,23 @@ import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
 import { useNavigate } from 'react-router-dom';
 import { registerUser } from '../../services/api';
-import { ToastContainer, toast } from 'react-toastify';
+import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { ToastConfig } from '../../utils/utils';
 
 // Password validation: At least 1 uppercase, 1 lowercase, 1 number, 1 special character, and length between 8 to 15
 const passwordRules = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,15}$/;
 
 const SignupSchema = Yup.object().shape({
-  firstName: Yup.string().required('Required'),
-  lastName: Yup.string().required('Required'),
-  email: Yup.string().email('Invalid email').required('Required'),
+  firstName: Yup.string().required('First name is required'),
+  lastName: Yup.string().required('Last name is required'),
+  email: Yup.string().email('Invalid email').required('Email is required'),
   password: Yup.string()
     .matches(passwordRules, { message: 'Password must be 8-15 characters, include uppercase, lowercase, number, and special character.' })
-    .required('Required'),
+    .required('Password is required'),
   confirmPassword: Yup.string()
     .oneOf([Yup.ref('password'), null], 'Passwords must match')
-    .required('Required'),
+    .required('Confirm password is required'),
 });
 
 export default function SignUp() {
@@ -33,13 +33,15 @@ export default function SignUp() {
       const response = await registerUser(userData);
 
       if (response.success) {
-        toast.success(response.message);
-        navigate('/signin');
+        toast.success(response.message); // Show success message
+        setTimeout(() => {
+          navigate('/signin'); // Redirect to login page after successful signup
+        }, 5000); // 5-second delay
       } else {
-        toast.error(response.message);
+        toast.error(response.message); // Show error message
       }
     } catch (error) {
-      toast.error('An error occurred while signing up!');
+      toast.error('An error occurred while signing up. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -161,7 +163,7 @@ export default function SignUp() {
           )}
         </Formik>
       </Box>
-      <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} closeOnClick pauseOnHover draggable theme="colored" style={{ top: '100px' }} />
+      <ToastConfig />
     </Container>
   );
 }

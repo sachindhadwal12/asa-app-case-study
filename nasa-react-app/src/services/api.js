@@ -1,112 +1,150 @@
 import axios from 'axios';
 
-// const NASA_API_KEY = 'dHgXXTE0In50GPqcJEk2ROfvtJxpRM241C2igE2B';
-const NASA_API_KEY = '77g2BvJPcmMeghQqD4mwCgWF96oVvsxRlf0HQoAJ';
-const NASA_BASE_URL = 'https://api.nasa.gov/planetary/apod';
-const JSON_SERVER_BASE_URL = 'http://localhost:5001';
+const API_BASE_URL = 'http://localhost:8080/api';
+const getToken = () => localStorage.getItem('token');
 
-export const isLoggedIn = () => {
-    return localStorage.getItem('isLoggedIn') === 'true';
+// Utility function to set the Authorization header
+const getAuthHeaders = () => {
+    const token = getToken();
+    if (!token) {
+        return null;
+    }
+    return {
+        Authorization: `Bearer ${token}`,
+    };
 };
 
-export const fetchAPOD = (date) => {
+// Utility function for handling API errors
+const handleApiError = (error, defaultMessage) => {
+    console.error(error);
+    if (error.response) {
+        const { status, data } = error.response;
+        return {
+            success: false,
+            status: status,
+            message: data.message || defaultMessage,
+        };
+    }
+    return {
+        success: false,
+        status: 500,
+        message: "An error occurred. Please try again later.",
+    };
+};
+
+export const isLoggedIn = () => !!getToken();
+
+export const fetchAPOD = async (date) => {
+    const headers = getAuthHeaders();
+    if (!headers) {
+        return { success: false, status: 403, message: "Token not found" };
+    }
+
     const url = date
-        ? `${NASA_BASE_URL}?api_key=${NASA_API_KEY}&date=${date}`
-        : `${NASA_BASE_URL}?api_key=${NASA_API_KEY}`;
-    return axios.get(url);
+        ? `${API_BASE_URL}/apod?date=${date}`
+        : `${API_BASE_URL}/apod`;
+
+    try {
+        const response = await axios.get(url, { headers });
+        if (response.status === 200 && response.data) {
+            const { data, message } = response.data;
+            return {
+                success: true,
+                data: data,
+                message: message || "Successfully retrieved data!",
+            };
+        }
+    } catch (error) {
+        return handleApiError(error, "Internal Server Error. Unable to fetch APOD.");
+    }
 };
 
 export const registerUser = async (user) => {
     try {
-        // Check if the email already exists
-        //console.log(user);
-        const existingUsers = await axios.get(`${JSON_SERVER_BASE_URL}/users?email=${user.email}`);
-        if (existingUsers.data.length > 0) {
+        const response = await axios.post(`${API_BASE_URL}/user/register`, user);
+        if (response.status === 201) {
             return {
-                success: false,
-                message: "This email/username is already present.",
+                success: true,
+                message: response.data.message || "User registered successfully.",
             };
         }
-        // Post the new user data
-        await axios.post(`${JSON_SERVER_BASE_URL}/users`, user);
-        return {
-            success: true,
-            message: "User registered successfully.",
-        };
     } catch (error) {
-        console.error("Error while registering user:", error);
-        return {
-            success: false,
-            message: "Unable to register user.",
-        };
+        return handleApiError(error, "Unable to register user. Please try again later.");
     }
 };
 
-
-/*export const loginUser = (email, password) => {
-    return axios.get(`${JSON_SERVER_BASE_URL}/users?email=${email}&password=${password}`);
-};*/
-
-export const loginUser = (email, password) => {
-    return axios.get(`${JSON_SERVER_BASE_URL}/users?email=${email}`).then(response => {
-        //console.log(response.data);
-        const user = response.data.find(user => user.password === password);
-        if (user) {
+export const loginUser = async (email, password) => {
+    try {
+        const response = await axios.post(`${API_BASE_URL}/auth/login`, { email, password });
+        if (response.status === 200 && response.data) {
+            const { data, message } = response.data;
+            localStorage.setItem('token', data);
             return {
                 success: true,
-                message: "Login successful.",
-                user: user
-            };
-        } else {
-            return {
-                success: false,
-                message: "Invalid email or password."
+                message: message || "Login successful",
+                token: data,
             };
         }
-    }).catch(error => {
-        console.error("Error while logging in user:", error);
-        return {
-            success: false,
-            message: "Unable to login user."
-        };
-    });
+    } catch (error) {
+        return handleApiError(error, "Unable to login user. Please try again later.");
+    }
 };
 
-export const fetchFavourites = () => {
-    return axios.get(`${JSON_SERVER_BASE_URL}/favourites`);
+export const fetchFavourites = async () => {
+    const headers = getAuthHeaders();
+    if (!headers) {
+        return { success: false, status: 403, message: "Token not found" };
+    }
+
+    try {
+        const response = await axios.get(`${API_BASE_URL}/wishlist`, { headers });
+        if (response.status === 200 && response.data) {
+            const { data, message } = response.data;
+            return {
+                success: true,
+                data: data,
+                message: message || "Successfully retrieved favourites.",
+            };
+        }
+    } catch (error) {
+        return handleApiError(error, "Unable to fetch favourites.");
+    }
 };
 
 export const addToFavourites = async (apod) => {
-    try {
-        const response = await axios.get(`${JSON_SERVER_BASE_URL}/favourites`);
-        const favourites = response.data;
-        const isAlreadyFavorite = favourites.some(fav => fav.url === apod.url);
+    const headers = getAuthHeaders();
+    if (!headers) {
+        return { success: false, message: "Unauthorized. Please login." };
+    }
 
-        if (isAlreadyFavorite) {
-            return {
-                success: false,
-                message: "This APOD is already in your favourites.",
-            };
-        } else {
-            await axios.post(`${JSON_SERVER_BASE_URL}/favourites`, apod);
+    try {
+        const response = await axios.post(`${API_BASE_URL}/wishlist`, apod, { headers });
+        if (response.status === 201 && response.data) {
             return {
                 success: true,
-                message: "APOD added to favourites successfully.",
+                message: response.data.message || "APOD added to favourites successfully.",
             };
         }
     } catch (error) {
-        console.error("Error adding to favourites:", error);
-        return {
-            success: false,
-            message: "There was an error adding the APOD to favourites.",
-        };
+        return handleApiError(error, "There was an error adding the APOD to favourites.");
     }
 };
 
-export const deleteFavorite = (id) => {
-    return axios.delete(`${JSON_SERVER_BASE_URL}/favourites/${id}`);
-};
+export const deleteFavorite = async (id) => {
+    const headers = getAuthHeaders();
+    if (!headers) {
+        return { success: false, status: 403, message: "Token not found" };
+    }
 
-export const getContent = (id) => {
-    return axios.get(`${JSON_SERVER_BASE_URL}/contents/${id}`);
+    try {
+        const response = await axios.delete(`${API_BASE_URL}/wishlist/${id}`, { headers });
+        if (response.status === 200) {
+            return {
+                success: true,
+                message: response.data.message || "Successfully deleted favourite.",
+            };
+        }
+    } catch (error) {
+        return handleApiError(error, "Unable to delete favourite.");
+    }
 };

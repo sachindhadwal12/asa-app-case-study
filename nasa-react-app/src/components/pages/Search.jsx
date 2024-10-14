@@ -6,13 +6,16 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
 import ViewImage from './ViewImage';
-import { ToastContainer, toast } from 'react-toastify';
+import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { useNavigate } from 'react-router-dom';
+import { handleUnauthorizedResponse, ToastConfig } from '../../utils/utils';
 
 const Search = () => {
   const [selectedDate, setSelectedDate] = useState(null);
   const [apod, setApod] = useState(null);
   const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const handleDateChange = (newDate) => {
     setSelectedDate(dayjs(newDate));
@@ -26,8 +29,6 @@ const Search = () => {
     }
 
     const currentDate = dayjs();
-    
-    // Check if selected date is today or in the future
     if (!selectedDate.isBefore(currentDate, 'day')) {
       toast.error('The selected date must be before today.');
       return;
@@ -37,7 +38,11 @@ const Search = () => {
     try {
       const formattedDate = selectedDate.format('YYYY-MM-DD');
       const response = await fetchAPOD(formattedDate);
-      setApod(response.data);
+      if (response.success) {
+        setApod(response.data);
+      } else {
+        handleUnauthorizedResponse(response, navigate);
+      }
     } catch (error) {
       console.error('Error fetching APOD:', error);
       toast.error('Error fetching the Astronomy Picture of the Day.');
@@ -99,16 +104,7 @@ const Search = () => {
         )
       )}
 
-      <ToastContainer
-        position="top-right"
-        autoClose={3000}
-        hideProgressBar={false}
-        closeOnClick
-        pauseOnHover
-        draggable
-        theme="colored"
-        style={{ top: '100px' }} 
-      />
+      <ToastConfig />
     </>
   );
 };
