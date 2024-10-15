@@ -11,38 +11,64 @@ const ViewImage = ({ apod }) => {
   const jsonData = apod || location.state;
 
   return (
-    <Container sx={{ height: '80vh', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+    <Container
+      sx={{
+        minHeight: '80vh',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingTop: { xs: '20px', sm: '20px', md: '30px', lg: '60px' },
+        paddingBottom: '20px',
+        margin: '0 auto',
+      }}
+    >
       <ToastConfig />
 
-      <Grid container spacing={4} sx={{ maxWidth: '1000px', margin: '0 auto' }}>
+      <Grid
+        container
+        spacing={5}
+        sx={{
+          maxWidth: {
+            xs: '400px',
+            sm: '600px',
+            md: '1000px',
+          },
+        }}
+      >
         <Grid item xs={12} md={6} sx={{ position: 'relative' }}>
-          <img
-            src={jsonData.url}
-            alt={jsonData.title}
-            style={{
-              width: '100%',
-              height: '400px',
-              objectFit: 'cover',
-            }}
-          />
-          <Button
-            variant="contained"
-            sx={{
-              position: 'absolute',
-              bottom: '16px',
-              right: '16px',
-              backgroundColor: '#e73370',
-              color: 'white',
-              textTransform: 'none',
-              fontWeight: 'bold',
-              '&:hover': {
-                backgroundColor: '#ff4081',
-              },
-            }}
-            onClick={() => handleAddToFavourites(jsonData, navigate)}
-          >
-            Add To Favourites
-          </Button>
+          <Grid item>
+            <Box>
+              <img
+                src={jsonData.url}
+                alt={jsonData.title}
+                style={{
+                  width: '100%',
+                  height: 'auto', // Allow the image to adjust height automatically based on width
+                  maxHeight: { xs: '300px', sm: '400px', md: '400px' }, // Set a maximum height based on screen size
+                  objectFit: 'cover',
+                }}
+              />
+
+              <Button
+                variant="contained"
+                sx={{
+                  position: 'absolute',
+                  bottom: '16px',
+                  right: '16px',
+                  backgroundColor: '#e73370',
+                  color: 'white',
+                  textTransform: 'none',
+                  fontWeight: 'bold',
+                  '&:hover': {
+                    backgroundColor: '#ff4081',
+                  },
+                }}
+                onClick={() => handleAddToFavourites(jsonData, navigate)}
+              >
+                Add To Favourites
+              </Button>
+            </Box>
+          </Grid>
         </Grid>
 
         <Grid item xs={12} md={6} sx={{ display: 'flex', alignItems: 'center' }}>

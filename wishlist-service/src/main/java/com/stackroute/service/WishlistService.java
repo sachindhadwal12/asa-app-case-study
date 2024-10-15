@@ -17,43 +17,43 @@ public class WishlistService {
     @Autowired
 	private WishlistRepository wishlistRepository;
 
-    public Wishlist addApod(Wishlist apod) throws Exception {
+    public Wishlist addApod(Wishlist apod) {
     	try {
-            if (wishlistRepository.findByUrl(apod.getUrl()).isPresent()) {
+            if (wishlistRepository.findByUrlAndUserId(apod.getUrl(), apod.getUserId()).isPresent()) {
                 throw new AppException(HttpStatus.CONFLICT, "APOD already exists");
             }
             return wishlistRepository.save(apod);
         } catch (AppException e) {
-	        throw e; // Re-throw the AppException to preserve the original status code
+	        throw e;
 	    } catch (Exception ex) {
             throw new AppException(HttpStatus.INTERNAL_SERVER_ERROR, "Error while adding APOD to wishlist: " + ex.getMessage());
         }
     }
 
-	public List<Wishlist> getApods() throws Exception {
+	public List<Wishlist> getApods(String userId) {
 		try {
-			List<Wishlist> wishlists = wishlistRepository.findAll();
+			List<Wishlist> wishlists = wishlistRepository.findByUserId(userId);
 			if (null != wishlists && wishlists.size() > 0)
 				return wishlists;
 			else
 				throw new AppException(HttpStatus.NOT_FOUND, "No APOD in wishlist");
         } catch (AppException e) {
-	        throw e; // Re-throw the AppException to preserve the original status code
+	        throw e;
 	    } catch (Exception ex) {
             throw new AppException(HttpStatus.INTERNAL_SERVER_ERROR, "Error while fetching wishlist: " + ex.getMessage());
         }
 	}
 
-	public Wishlist deleteApod(String id) throws Exception {
+	public Wishlist deleteApod(String id, String userId) {
 		try {
-			Optional<Wishlist> apod = wishlistRepository.findById(id);
+			Optional<Wishlist> apod = wishlistRepository.findByIdAndUserId(id, userId);
             if (!apod.isPresent()) {
                 throw new AppException(HttpStatus.NOT_FOUND, "No APOD with given id");
             }
             wishlistRepository.deleteById(id);
             return apod.get();
         } catch (AppException e) {
-	        throw e; // Re-throw the AppException to preserve the original status code
+	        throw e;
 	    } catch (Exception ex) {
             throw new AppException(HttpStatus.INTERNAL_SERVER_ERROR, "Error while deleting apod from wishlist: " + ex.getMessage());
         }

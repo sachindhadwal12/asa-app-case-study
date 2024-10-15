@@ -22,5 +22,6 @@ public class Wishlist {
     @NotBlank(message = "Url is mandatory")
     @Indexed(unique = true)
     private String url;
+    private String userId;
 
 }

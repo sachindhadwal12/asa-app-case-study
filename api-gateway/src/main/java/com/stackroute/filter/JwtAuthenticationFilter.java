@@ -74,6 +74,7 @@ public class JwtAuthenticationFilter implements WebFilter {
             logger.info("Parsed claims: {}", claims);
 
             // Add the userId to the request header for downstream processing
+            //logger.info("UserId {}", claims.getSubject());
             exchange.getRequest().mutate().header("userId", claims.getSubject()).build();
         } catch (ExpiredJwtException e) {
             return handleUnauthorized(exchange, "Token expired");

@@ -6,9 +6,9 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
 @SpringBootApplication
 @EnableDiscoveryClient
-public class WushlistApp {
+public class WishlistApp {
 
     public static void main(String[] args) {
-        SpringApplication.run(WushlistApp.class, args);
+        SpringApplication.run(WishlistApp.class, args);
     }
 }

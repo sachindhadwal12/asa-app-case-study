@@ -33,10 +33,16 @@ const LearnMore = () => {
   );
 
   return (
-    <Container>
+    <Container sx={{ maxWidth: {
+      xs: '500px',
+      sm: '600px',
+      md: '1000px',
+    } }}>
       <ToastConfig />
 
       <Grid container spacing={2} sx={{ mt: 2 }}>
+
+        {/* Metadata Section - Visible only on md and larger */}
         <Grid item xs={12} md={4} display={{ xs: 'none', md: 'block' }} sx={{ mt: `${marginTop}px` }}>
           <MetadataSection copyright={jsonData.copyright} date={jsonData.date} />
         </Grid>
@@ -49,34 +55,43 @@ const LearnMore = () => {
               </Typography>
             </Grid>
 
+            {/* Metadata Section - Visible only on xs, sm */}
             <Grid item xs={12} display={{ xs: 'block', md: 'none' }}>
               <MetadataSection copyright={jsonData.copyright} date={jsonData.date} />
             </Grid>
 
-            <Grid item xs={12} md={6} sx={{ position: 'relative' }}>
-              <img
-                src={jsonData.url}
-                alt={jsonData.title}
-                style={{ width: '100%', maxWidth: '800px', height: 'auto', maxHeight: '400px' }}
-              />
-              <Button
-                variant="contained"
-                sx={{
-                  position: 'absolute',
-                  bottom: '16px',
-                  right: '16px',
-                  backgroundColor: '#e73370',
-                  color: 'white',
-                  textTransform: 'none',
-                  fontWeight: 'bold',
-                  '&:hover': {
-                    backgroundColor: '#ff4081',
-                  },
-                }}
-                onClick={() => handleAddToFavourites(jsonData, navigate)}
-              >
-                Add To Favourites
-              </Button>
+            {/* Image Section */}
+            <Grid item xs={12} md={6} sx={{ display: 'flex', justifyContent: 'center' }}>
+              <Box sx={{ position: 'relative', width: '100%', maxWidth: '800px', margin: '0 auto' }}>
+                <img
+                  src={jsonData.url}
+                  alt={jsonData.title}
+                  style={{
+                    width: '100%',
+                    height: 'auto',
+                    maxHeight: '400px',
+                    objectFit: 'cover',
+                  }}
+                />
+                <Button
+                  variant="contained"
+                  sx={{
+                    position: 'absolute',
+                    bottom: '16px',
+                    right: '16px',
+                    backgroundColor: '#e73370',
+                    color: 'white',
+                    textTransform: 'none',
+                    fontWeight: 'bold',
+                    '&:hover': {
+                      backgroundColor: '#ff4081',
+                    },
+                  }}
+                  onClick={() => handleAddToFavourites(jsonData, navigate)}
+                >
+                  Add To Favourites
+                </Button>
+              </Box>
             </Grid>
 
             <Grid item>

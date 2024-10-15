@@ -20,7 +20,11 @@ const Favourites = () => {
                 if (response.success) {
                     setFavourites(response.data);
                 } else {
-                    handleUnauthorizedResponse(response, navigate);
+                    if (response.status === 401 || response.status === 403) {
+                        handleUnauthorizedResponse(response, navigate);
+                    } else {
+                        toast.error(response.message || "An error occurred. Please try again later.");
+                    }
                 }
             } catch (error) {
                 console.error('Error fetching favourites:', error);
@@ -48,12 +52,18 @@ const Favourites = () => {
 
     return (
         <>
-            <Container>
+            <Container sx={{
+                maxWidth: {
+                    xs: '500px',
+                    sm: '500px',
+                    md: '1100px',
+                },
+            }}>
                 <h1>Favourites</h1>
                 <Grid container spacing={3}>
                     {favourites.map((favorite) => (
                         <Grid item xs={12} md={6} key={favorite.id}>
-                            <Card>
+                            <Card sx={{ maxWidth: '500px' }}>
                                 <CardMedia
                                     component="img"
                                     height="400"

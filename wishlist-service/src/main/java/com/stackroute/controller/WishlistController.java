@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -26,31 +27,23 @@ public class WishlistController {
     private WishlistService wishlistService;
 
     @PostMapping
-    public ResponseEntity<?>  addApod(@Valid @RequestBody Wishlist apod) {
+    public ResponseEntity<?>  addApod(@RequestHeader String userId, @Valid @RequestBody Wishlist apod) {
     	try {
-    		//Wishlist savedApod = wishlistService.addApod(apod);
-            //return ResponseEntity.ok(savedApod);
+    		apod.setUserId(userId);
             return AppResponse.generateResponse("Successfully saved data!", HttpStatus.CREATED, wishlistService.addApod(apod));
         } catch (AppException e) {
-	        throw e; // Re-throw the AppException to preserve the original status code
+	        throw e;
 	    } catch (Exception e) {
-            //return ResponseEntity.badRequest().body(e.getMessage());
             throw new AppException(HttpStatus.BAD_REQUEST, e.getMessage());
         }
     }
     
     @GetMapping
-    public ResponseEntity<?>  getWislists() {
-    	/*try {
-    		List<Wishlist> apods = wishlistService.getApods();
-            return ResponseEntity.ok(apods);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Unable to fetch wislist!");
-        }*/
+    public ResponseEntity<?>  getWislists(@RequestHeader String userId) {
     	try {
-			return AppResponse.generateResponse("Successfully retrieved data!", HttpStatus.OK, wishlistService.getApods());
+			return AppResponse.generateResponse("Successfully retrieved data!", HttpStatus.OK, wishlistService.getApods(userId));
 		} catch (AppException e) {
-	        throw e; // Re-throw the AppException to preserve the original status code
+	        throw e;
 	    } catch (Exception e) {
 			throw new AppException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
 		}
@@ -58,17 +51,11 @@ public class WishlistController {
     }
     
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteApod(@PathVariable String id) {
-    	/*try {
-    		Wishlist apod = wishlistService.deleteApod(id);
-            return ResponseEntity.ok(apod);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }*/
+    public ResponseEntity<?> deleteApod(@RequestHeader String userId, @PathVariable String id) {
     	try {
-            return AppResponse.generateResponse("Successfully deleted data!", HttpStatus.OK, wishlistService.deleteApod(id));
+            return AppResponse.generateResponse("Successfully deleted data!", HttpStatus.OK, wishlistService.deleteApod(id, userId));
         } catch (AppException e) {
-	        throw e; // Re-throw the AppException to preserve the original status code
+	        throw e;
 	    } catch (Exception e) {
         	throw new AppException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
         }
