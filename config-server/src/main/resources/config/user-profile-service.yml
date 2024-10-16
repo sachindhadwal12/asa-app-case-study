@@ -1,7 +1,7 @@
 spring:
   data:
     mongodb:
-      uri: mongodb://localhost:27017/
+      uri: mongodb://mongo:27017/
       database: user_profile_db?retryWrites=true
   cloud:
     gateway:
@@ -21,7 +21,7 @@ spring:
     producer:
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      bootstrap-servers: localhost:9092
+      bootstrap-servers: kafka:9092
 
 app:
   kafka:

@@ -1,0 +1,178 @@
+# version: '3'
+services:
+
+  # MongoDB service
+  mongo:
+    image: mongo:latest
+    container_name: mongo
+    ports:
+      - 27017:27017
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - app-network
+
+  # PostgreSQL service
+  postgres:
+    image: postgres:latest
+    container_name: postgres
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: RSK12@postgres
+    ports:
+      - 5432:5432
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+  # Kafka service
+  kafka:
+    image: confluentinc/cp-kafka:latest
+    container_name: kafka
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    ports:
+      - 9092:9092
+    depends_on:
+      - zookeeper
+    networks:
+      - app-network
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:latest
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+    ports:
+      - 2181:2181
+    networks:
+      - app-network
+
+  # Eureka Server
+  eureka-server:
+    image: eureka-server:latest
+    container_name: eureka-server
+    build:
+      context: ./eureka-server
+      dockerfile: ./Dockerfile
+    ports:
+      - 8761:8761
+    networks:
+      - app-network
+
+  # Config Server
+  config-server:
+    image: config-server:latest
+    container_name: config-server
+    build:
+      context: ./config-server
+      dockerfile: ./Dockerfile
+    ports:
+      - 8888:8888
+    depends_on:
+      - eureka-server
+    networks:
+      - app-network
+
+  # API Gateway service
+  api-gateway:
+    image: api-gateway:latest
+    container_name: api-gateway
+    build:
+      context: ./api-gateway
+      dockerfile: ./Dockerfile
+    ports:
+      - 8080:8080
+    depends_on:
+      - config-server
+      - eureka-server
+    networks:
+      - app-network
+
+  # React Frontend
+  nasa-react-app:
+    build:
+      context: ./nasa-react-app
+      dockerfile: Dockerfile
+    container_name: nasa-react-app
+    ports:
+      - 3000:80
+    networks:
+      - app-network
+
+  # User Profile Service
+  user-profile-service:
+    image: user-profile-service:latest
+    container_name: user-profile-service
+    build:
+      context: ./user-profile-service
+      dockerfile: ./Dockerfile
+    ports:
+      - 8081:8081
+    depends_on:
+      - mongo
+      - kafka
+      - config-server
+      - eureka-server
+    networks:
+      - app-network
+
+  # Authentication Service
+  authentication-service:
+    image: authentication-service:latest
+    container_name: authentication-service
+    build:
+      context: ./authentication-service
+      dockerfile: ./Dockerfile
+    ports:
+      - 8082:8082
+    depends_on:
+      - postgres
+      - kafka
+      - config-server
+      - eureka-server
+    networks:
+      - app-network
+
+  # APOD Service
+  apod-service:
+    image: apod-service:latest
+    container_name: apod-service
+    build:
+      context: ./apod-service
+      dockerfile: ./Dockerfile
+    ports:
+      - 8083:8083
+    depends_on:
+      - config-server
+      - eureka-server
+    networks:
+      - app-network
+
+  # Wishlist Service
+  wishlist-service:
+    image: wishlist-service:latest
+    container_name: wishlist-service
+    build:
+      context: ./wishlist-service
+      dockerfile: ./Dockerfile
+    ports:
+      - 8084:8084
+    depends_on:
+      - mongo
+      - config-server
+      - eureka-server
+    networks:
+      - app-network
+
+volumes:
+  mongo-data:
+  postgres-data:
+
+networks:
+  app-network:
