@@ -1,4 +1,4 @@
-# version: '3'
+version: '3'
 services:
 
   # MongoDB service
@@ -26,6 +26,12 @@ services:
       - postgres-data:/var/lib/postgresql/data
     networks:
       - app-network
+    restart: on-failure
+    # healthcheck:
+    #   test: ["CMD-SHELL", "pg_isready -U postgres"]
+    #   interval: 10s
+    #   timeout: 5s
+    #   retries: 5
 
   # Kafka service
   kafka:
@@ -53,39 +59,59 @@ services:
     networks:
       - app-network
 
+  # # Build step (build the entire project once)
+  # build:
+  #   image: build:latest
+  #   container_name: build-container
+  #   build:
+  #     context: .
+  #     dockerfile: docker-build
+  #   networks:
+  #     - app-network
+
   # Eureka Server
   eureka-server:
     image: eureka-server:latest
     container_name: eureka-server
     build:
-      context: ./eureka-server
-      dockerfile: ./Dockerfile
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: eureka-server
     ports:
       - 8761:8761
+  # depends_on:
+  #     - build
     networks:
       - app-network
+    command: ["java", "-jar", "/usr/src/eureka-server.jar"]
 
   # Config Server
   config-server:
     image: config-server:latest
     container_name: config-server
     build:
-      context: ./config-server
-      dockerfile: ./Dockerfile
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: config-server
     ports:
       - 8888:8888
     depends_on:
       - eureka-server
     networks:
       - app-network
+    command: ["java", "-jar", "/usr/src/config-server.jar"]
 
   # API Gateway service
   api-gateway:
     image: api-gateway:latest
     container_name: api-gateway
     build:
-      context: ./api-gateway
-      dockerfile: ./Dockerfile
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: api-gateway
     ports:
       - 8080:8080
     depends_on:
@@ -93,6 +119,7 @@ services:
       - eureka-server
     networks:
       - app-network
+    command: ["java", "-jar", "/usr/src/api-gateway.jar"]
 
   # React Frontend
   nasa-react-app:
@@ -110,8 +137,10 @@ services:
     image: user-profile-service:latest
     container_name: user-profile-service
     build:
-      context: ./user-profile-service
-      dockerfile: ./Dockerfile
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: user-profile-service
     ports:
       - 8081:8081
     depends_on:
@@ -121,14 +150,17 @@ services:
       - eureka-server
     networks:
       - app-network
+    command: ["java", "-jar", "/usr/src/user-profile-service.jar"]
 
   # Authentication Service
   authentication-service:
     image: authentication-service:latest
     container_name: authentication-service
     build:
-      context: ./authentication-service
-      dockerfile: ./Dockerfile
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: authentication-service
     ports:
       - 8082:8082
     depends_on:
@@ -138,14 +170,17 @@ services:
       - eureka-server
     networks:
       - app-network
+    command: ["java", "-jar", "/usr/src/authentication-service.jar"]
 
   # APOD Service
   apod-service:
     image: apod-service:latest
     container_name: apod-service
     build:
-      context: ./apod-service
-      dockerfile: ./Dockerfile
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: apod-service
     ports:
       - 8083:8083
     depends_on:
@@ -153,14 +188,17 @@ services:
       - eureka-server
     networks:
       - app-network
+    command: ["java", "-jar", "/usr/src/apod-service.jar"]
 
   # Wishlist Service
   wishlist-service:
     image: wishlist-service:latest
     container_name: wishlist-service
     build:
-      context: ./wishlist-service
-      dockerfile: ./Dockerfile
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: wishlist-service
     ports:
       - 8084:8084
     depends_on:
@@ -169,6 +207,7 @@ services:
       - eureka-server
     networks:
       - app-network
+    command: ["java", "-jar", "/usr/src/wishlist-service.jar"]
 
 volumes:
   mongo-data:
