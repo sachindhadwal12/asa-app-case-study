@@ -1,0 +1,5 @@
+FROM openjdk:17
+
+ARG SERVICE_NAME
+
+ADD ./${SERVICE_NAME}/target/${SERVICE_NAME}-0.0.1-SNAPSHOT.jar /usr/src/${SERVICE_NAME}.jar

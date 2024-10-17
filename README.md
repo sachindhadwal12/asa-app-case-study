@@ -19,6 +19,9 @@ Make sure you have the following installed:
 - **npx**: Comes with npm 5.2+ and higher
 - **Java**: JDK17 or above
 - **Kafka**: kafka_2.13-3.8.0 or above
+- **Docker**: version 27.2.0 or above
+- **Posgresql**: latest
+- **Mongo**: latest
 
 ## Installation
 
@@ -37,24 +40,39 @@ Make sure you have the following installed:
    ```bash
    mvn clean install
 
-4. Go to your kafka_2.13-3.8.0 folder where it is installed & Run the following commands in order to start all Kafka services:
+4. Deploy to Docker container:
    
    ```bash
-   bin/zookeeper-server-start.sh config/zookeeper.properties
-   bin/kafka-server-start.sh config/server.properties
+   docker-compose up --build
 
-5. Run the services in below order:
+5. Run the services in below order in Docker container nasa-app-case-study:
+   1. Start below dependencies (in any order)
+      ```bash
+      zookeeper
+      kafka
+      postgres
+      mongo
+
+   2. Start below services in same order
+      ```bash
+      eureka-server
+      config-server
+      api-gateway
+
+   3. Start below services (in any order)
+      ```bash
+      user-profile-service
+      authentication-service
+      apod-service
+      wishlist-service
+
+6. Start React App in Docker container nasa-app-case-study:
    
    ```bash
-   cd eureka-server;mvn spring-boot:run
-   cd ../config-server;mvn spring-boot:run
-   cd ../api-gateway;mvn spring-boot:run
-   cd ../authentication-service;mvn spring-boot:run
-   cd ../user-profile-service;mvn spring-boot:run
-   cd ../wishlist-service;mvn spring-boot:run
-   cd ../config-server;mvn spring-boot:run
+   nasa-react-app
 
 - The api-gateway will be available at http://localhost:8080.
+- The app will be available at http://localhost:3000.
 
 ## API Details
 
@@ -96,26 +114,6 @@ Make sure you have the following installed:
 5. Get wish list (Method: GET, URL: http://localhost:8080/api/wishlist, Authorization: Bearer Token)
 
 6. Delete APOD from wish list (Method: DELETE, URL: http://localhost:8080/api/wishlist/{id}, Authorization: Bearer Token)
-
-
-## Installation - UI
-
-1. Navigate to the project directory:
-
-   ```bash
-   cd ../nasa-react-app
-
-2. Install the necessary dependencies:
-   
-   ```bash
-   npm install
-
-3. Start the React development server:
-   
-   ```bash
-   npm start
-
-- The app will be available at http://localhost:3000.
 
 ## User Guide
 
