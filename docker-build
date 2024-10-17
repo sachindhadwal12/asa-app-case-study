@@ -1,0 +1,8 @@
+# Base image for the build phase
+FROM maven:3.8.5-openjdk-17 AS build
+
+# Copy the entire source code to the container
+COPY . .
+
+# Run Maven build to compile the entire project
+RUN mvn clean install -DskipTests
